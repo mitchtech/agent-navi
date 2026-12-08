@@ -8,7 +8,7 @@ The GitHub package remains usable without a registry publication.
 ## Release
 
 `package.json` is the version authority. `npm run check` verifies that the
-portable, Claude, and Gemini manifests match it, and that a release tag matches
+portable, Claude, Antigravity, and Gemini manifests match it, and that a release tag matches
 `v` plus that version. Pet `spriteVersionNumber: 2` describes the atlas format.
 
 Prepare a release on a feature branch, update all manifest versions and the

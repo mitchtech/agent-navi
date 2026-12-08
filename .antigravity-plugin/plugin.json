@@ -1,0 +1,24 @@
+{
+  "name": "navi",
+  "displayName": "Agent Navi",
+  "description": "Navi sound notifications for coding agents and an independent Codex pet",
+  "version": "0.6.0",
+  "logo": "assets/previews/icon.png",
+  "author": {
+    "name": "Michael J. Mitchell",
+    "email": "michael@mitchtech.net",
+    "url": "https://github.com/mitchtech"
+  },
+  "homepage": "https://mitchtech.github.io/agent-navi/",
+  "repository": "https://github.com/mitchtech/agent-navi",
+  "license": "MIT",
+  "keywords": [
+    "audio",
+    "notifications",
+    "coding-agents",
+    "navi",
+    "pet",
+    "custom-pet",
+    "companion"
+  ]
+}

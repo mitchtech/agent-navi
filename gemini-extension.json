@@ -1,5 +1,64 @@
 {
   "name": "agent-navi",
-  "version": "0.5.1",
-  "description": "Local Navi sound notifications and controls for Gemini CLI"
+  "version": "0.6.0",
+  "description": "Local Navi sound notifications and controls for Gemini CLI",
+  "settings": [
+    {
+      "name": "Preset",
+      "description": "default or attention (only cues that need you). Leave blank for default. A saved preset takes precedence.",
+      "envVar": "AGENT_NAVI_DEFAULT_PRESET"
+    }
+  ],
+  "themes": [
+    {
+      "name": "Navi Forest",
+      "type": "custom",
+      "background": {
+        "primary": "#0b1512"
+      },
+      "text": {
+        "primary": "#efe6cf",
+        "secondary": "#a9b8a6",
+        "link": "#c6ecff",
+        "accent": "#8fd8ff"
+      },
+      "status": {
+        "success": "#7fcf7a",
+        "warning": "#f3c2a8",
+        "error": "#ff7a6b"
+      },
+      "border": {
+        "default": "#26302b"
+      },
+      "ui": {
+        "comment": "#a9b8a6",
+        "symbol": "#f3c2a8"
+      }
+    },
+    {
+      "name": "Navi Meadow",
+      "type": "custom",
+      "background": {
+        "primary": "#f3ead2"
+      },
+      "text": {
+        "primary": "#22301f",
+        "secondary": "#4a5745",
+        "link": "#175e92",
+        "accent": "#175e92"
+      },
+      "status": {
+        "success": "#2f6b34",
+        "warning": "#a4431d",
+        "error": "#b3261e"
+      },
+      "border": {
+        "default": "#d3cbb2"
+      },
+      "ui": {
+        "comment": "#4a5745",
+        "symbol": "#a4431d"
+      }
+    }
+  ]
 }

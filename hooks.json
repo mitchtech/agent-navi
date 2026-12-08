@@ -1,0 +1,18 @@
+{
+  "agent-navi": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node ./scripts/navi.mjs hook --agent antigravity",
+        "timeout": 5
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node ./scripts/navi.mjs hook --agent antigravity",
+        "timeout": 5
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "Navi Forest",
+  "base": "dark",
+  "overrides": {
+    "claude": "#8fd8ff",
+    "permission": "#f3c2a8",
+    "suggestion": "#c6ecff",
+    "success": "#7fcf7a",
+    "warning": "#f3c2a8",
+    "error": "#ff7a6b",
+    "promptBorder": "#26302b"
+  }
+}
