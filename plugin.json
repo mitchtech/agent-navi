@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "navi",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Navi sound notifications for coding agents and an independent Codex pet",
   "author": {
     "name": "Michael J. Mitchell",
@@ -27,7 +27,11 @@
         "displayName": "Agent Navi",
         "shortDescription": "Navi sounds for agents, plus an optional Codex pet",
         "developerName": "Michael J. Mitchell",
-        "category": "Productivity"
+        "category": "Productivity",
+        "brandColor": "#8FD8FF",
+        "logo": "./assets/previews/icon.png",
+        "composerIcon": "./assets/previews/icon.png",
+        "websiteURL": "https://mitchtech.github.io/agent-navi/"
       }
     }
   }

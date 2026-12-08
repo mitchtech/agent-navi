@@ -1,6 +1,6 @@
 {
   "name": "agent-navi",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Navi sound notifications for coding agents and an independent Codex pet",
   "type": "module",
   "bin": {
@@ -24,8 +24,11 @@
     "pets",
     "plugin.json",
     ".claude-plugin",
+    ".antigravity-plugin",
     ".agents/plugins",
     "hooks",
+    "themes",
+    "hooks.json",
     "docs",
     "CHANGELOG.md",
     "assets/previews/icon.png",
@@ -60,6 +63,7 @@
     "sprite",
     "companion",
     "gemini-cli",
-    "gemini-cli-extension"
+    "gemini-cli-extension",
+    "antigravity"
   ]
 }

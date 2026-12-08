@@ -1,0 +1,5 @@
+interface:
+  display_name: "Navi Control"
+  short_description: "Inspect and mute Agent Navi sounds"
+  brand_color: "#8FD8FF"
+  default_prompt: "Show my Agent Navi sound status"

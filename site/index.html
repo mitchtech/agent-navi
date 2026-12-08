@@ -59,7 +59,7 @@
         <noscript><p>Animated previews need JavaScript. The pet remains downloadable below.</p></noscript>
       </div>
     </section>
-    <div class="platform-strip"><div class="wrap"><span>Sounds for</span><strong>Claude Code</strong><strong>Codex</strong><strong>Gemini CLI</strong><strong>Your own agent</strong><i class="divider" aria-hidden="true"></i><span>Native pet for</span><strong>Codex</strong></div></div>
+    <div class="platform-strip"><div class="wrap"><span>Sounds for</span><strong>Claude Code</strong><strong>Codex</strong><strong>Gemini CLI</strong><strong>Antigravity CLI</strong><strong>Your own agent</strong><i class="divider" aria-hidden="true"></i><span>Native pet for</span><strong>Codex</strong></div></div>
     <section class="wrap listen-section" id="listen" aria-labelledby="listen-title">
       <div class="section-heading"><p class="eyebrow">A familiar voice</p><h2 id="listen-title">A cue when it <em>counts.</em></h2><p>Navi’s five original clips, each tied to an agent event, plus <em>Hey! Listen!</em> for destructive commands. Click to listen. Your browser stays quiet until you do.</p></div>
       <figure class="demo" id="demo"><video controls playsinline preload="metadata" poster="demo/demo-poster.jpg" width="1920" height="1080"><source src="demo/demo.mp4" type="video/mp4"></video><figcaption>A real Claude Code session with a reconstructed soundtrack: the original Navi clips were placed at the times their hooks fired. This is not a live audio capture.</figcaption></figure>
@@ -84,6 +84,7 @@ claude plugin install navi@agent-navi</code></pre></div>
           <div class="command"><div class="command-head"><h4>Codex</h4><button class="copy" data-copy="codex-command" aria-label="Copy Codex commands">Copy</button></div><pre id="codex-command"><code>codex plugin marketplace add mitchtech/agent-navi
 codex plugin add navi@agent-navi</code></pre></div>
           <div class="command"><div class="command-head"><h4>Gemini CLI</h4><button class="copy" data-copy="gemini-command" aria-label="Copy Gemini CLI command">Copy</button></div><pre id="gemini-command"><code>gemini extensions install https://github.com/mitchtech/agent-navi</code></pre></div>
+          <div class="command"><div class="command-head"><h4>Antigravity CLI</h4><button class="copy" data-copy="agy-command" aria-label="Copy Antigravity CLI command">Copy</button></div><pre id="agy-command"><code>agy plugin install https://github.com/mitchtech/agent-navi</code></pre></div>
         </div>
         <p class="fineprint">Review and trust the sound hooks in Codex’s hook settings. <a href="https://github.com/mitchtech/agent-navi/blob/main/README.md#other-agents">Other agents use the standalone event interface.</a></p>
       </div>
@@ -108,6 +109,7 @@ agent-navi unmute all</code></pre><button class="copy" data-copy="control-comman
       <div class="table-scroll" tabindex="0" role="region" aria-labelledby="compatibility-title"><table><caption class="visually-hidden">Sound and native pet support by environment</caption><thead><tr><th scope="col">Environment</th><th scope="col">Sounds</th><th scope="col">Native pet</th></tr></thead><tbody>
         <tr><th scope="row">Claude Code</th><td class="yes">Yes</td><td class="no">Unavailable</td></tr>
         <tr><th scope="row">Gemini CLI</th><td class="yes">Native extension</td><td class="no">Unavailable</td></tr>
+        <tr><th scope="row">Antigravity CLI</th><td class="some">Native plugin, no approval cues</td><td class="no">Unavailable</td></tr>
         <tr><th scope="row">Codex desktop</th><td class="some">With trusted hooks</td><td class="yes">Host pet picker</td></tr>
         <tr><th scope="row">Codex CLI</th><td class="yes">Yes</td><td class="some">Graphics terminal<span aria-hidden="true">*</span></td></tr>
         <tr><th scope="row">Codex IDE extension</th><td class="some">Host hook support</td><td class="no">Unavailable</td></tr>

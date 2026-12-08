@@ -28,6 +28,8 @@ const DANGER = [
 ];
 // StopFailure error types that mean the account has run out of usage, not that the request was bad.
 const OUT_OF_HEARTS = new Set(['rate_limit', 'billing_error', 'account_on_hold']);
+// Claude Code exports plugin userConfig as CLAUDE_PLUGIN_OPTION_*; Gemini CLI extension settings use the AGENT_NAVI_DEFAULT_* names.
+const INSTALL_OPTIONS = { preset: ['AGENT_NAVI_DEFAULT_PRESET', 'CLAUDE_PLUGIN_OPTION_PRESET'] };
 export const DEFAULTS = {
   muted: false,
   audioDir: null,
@@ -47,9 +49,15 @@ export const DEFAULTS = {
     subagent_started: { enabled: false, clips: ['look'] },
     context_compacting: { enabled: false, clips: ['listen'] },
     session_ended: { enabled: false, clips: ['hey'] },
+    agent_completed: { enabled: true, clips: ['listen'] },
+    quota_resumed: { enabled: true, clips: ['hello'] },
+    permission_denied: { enabled: true, clips: ['watchout'] },
+    task_completed: { enabled: false, clips: ['look'] },
+    teammate_idle: { enabled: false, clips: ['listen'] },
+    interrupted: { enabled: false, clips: ['hey'] },
   },
 };
-const ATTENTION = ['approval_required', 'input_required', 'ready_for_input', 'hearts_low', 'out_of_hearts'];
+const ATTENTION = ['approval_required', 'input_required', 'ready_for_input', 'hearts_low', 'out_of_hearts', 'agent_completed', 'quota_resumed'];
 
 export function dangerous(command) {
   return typeof command === 'string' && DANGER.some(pattern => pattern.test(command));
@@ -73,9 +81,28 @@ function clips(value) {
   return Array.isArray(value) && value.length > 0 && value.every(clip => CLIPS.includes(clip));
 }
 
+// Choices made when the host installed the plugin. They sit between the defaults and the saved config file,
+// so `agent-navi preset` still win. An empty value means the user left the choice unset.
+export function installOptions(env = process.env) {
+  const options = {};
+  for (const [key, names] of Object.entries(INSTALL_OPTIONS)) {
+    const name = names.find(candidate => typeof env[candidate] === 'string' && env[candidate].trim() !== '');
+    if (name) options[key] = env[name].trim().toLowerCase();
+  }
+  return options;
+}
+
+function applyInstallOptions(config, options) {
+  if (options.preset !== undefined) {
+    if (!['default', 'attention'].includes(options.preset)) throw new Error('Install option preset must be default or attention');
+    if (options.preset === 'attention') for (const [event, rule] of Object.entries(config.events)) rule.enabled = ATTENTION.includes(event);
+  }
+}
+
 export function configuration(env = process.env) {
   const paths = locations(env);
   const config = structuredClone(DEFAULTS);
+  applyInstallOptions(config, installOptions(env));
   const overrides = existsSync(paths.config) ? JSON.parse(readFileSync(paths.config, 'utf8')) : {};
   if (!object(overrides) || Object.keys(overrides).some(key => !Object.hasOwn(config, key))) throw new Error('Unknown configuration field');
   for (const key of ['muted', 'audioDir', 'cooldownMs']) {
@@ -145,12 +172,14 @@ export function status(env = process.env) {
   const settings = configuration(env);
   return { ...settings, environmentOverrides: Object.fromEntries(
     ['AGENT_NAVI_MUTE', 'AGENT_NAVI_AUDIO_DIR', 'AGENT_NAVI_CONFIG', 'AGENT_NAVI_STATE_DIR']
-      .filter(key => env[key] !== undefined).map(key => [key, env[key]])) };
+      .filter(key => env[key] !== undefined).map(key => [key, env[key]])), installOptions: installOptions(env) };
 }
 
 function printStatus(settings) {
   console.log(`Config: ${settings.paths.config}`);
   console.log(`Muted: ${settings.config.muted}${Object.hasOwn(settings.environmentOverrides, 'AGENT_NAVI_MUTE') ? ' (AGENT_NAVI_MUTE overrides the saved preference)' : ''}`);
+  const options = Object.entries(settings.installOptions || {});
+  if (options.length) console.log(`Install options: ${options.map(([key, value]) => `${key} ${value}`).join(', ')} (saved preferences take precedence)`);
   printRules(settings.config);
 }
 
@@ -173,6 +202,16 @@ export function normalize(payload, agent) {
     return event ? { event, agent, session: typeof payload.session_id === 'string' ? payload.session_id : 'default',
       change: CHANGES.has(payload.details?.tool_name), danger: event === 'approval_required' && dangerous(payload.details?.command), fallback: false } : null;
   }
+  if (agent === 'antigravity') {
+    // Antigravity CLI hooks use camelCase fields. Only SessionStart and Stop are registered; the other events run per model or tool call.
+    let event;
+    if (payload.hookEventName === 'SessionStart') event = 'session_started';
+    else if (payload.hookEventName === 'Stop' && !payload.continuationActive) {
+      const reason = payload.terminationReason;
+      event = reason === 'ERROR' ? 'error' : reason === 'USER_CANCELED' ? 'interrupted' : reason === 'MAX_TOKEN_BUDGET_EXCEEDED' ? 'error' : 'turn_completed';
+    }
+    return event ? { event, agent, session: typeof payload.conversationId === 'string' ? payload.conversationId : 'default', change: false, danger: false, fallback: false } : null;
+  }
   // Only lifecycle events suppress identified subagents; their approval prompts still need attention.
   if (['SessionStart', 'Stop', 'SessionEnd', 'PreCompact'].includes(native) && payload.agent_id) return null;
   let event;
@@ -187,6 +226,10 @@ export function normalize(payload, agent) {
   else if (native === 'PreCompact') event = 'context_compacting';
   else if (native === 'SessionEnd') event = 'session_ended';
   else if (native === 'SubagentStart') event = 'subagent_started';
+  else if (agent === 'codex' && native === 'Interrupt') event = 'interrupted';
+  else if (agent === 'claude' && native === 'PermissionDenied') event = 'permission_denied';
+  else if (agent === 'claude' && native === 'TaskCompleted') event = 'task_completed';
+  else if (agent === 'claude' && native === 'TeammateIdle') event = 'teammate_idle';
   else if (agent === 'claude' && native === 'PostToolUseFailure' && !payload.is_interrupt) event = 'tool_failed';
   else if (agent === 'claude' && native === 'Notification') {
     if (payload.notification_type === 'permission_prompt') {
@@ -195,6 +238,8 @@ export function normalize(payload, agent) {
     } else if (['idle_prompt', 'quota_auto_resume_stale'].includes(payload.notification_type)) event = 'ready_for_input';
     else if (['elicitation_dialog', 'elicitation_url_dialog', 'agent_needs_input'].includes(payload.notification_type)) event = 'input_required';
     else if (payload.notification_type === 'quota_auto_resume_disabled') event = 'out_of_hearts';
+    else if (payload.notification_type === 'quota_auto_resume_fired') event = 'quota_resumed';
+    else if (payload.notification_type === 'agent_completed') event = 'agent_completed';
   }
   return event ? { event, agent, session: typeof payload.session_id === 'string' ? payload.session_id : 'default', change: CHANGES.has(payload.tool_name),
     danger: event === 'approval_required' && dangerous(payload.tool_input?.command), fallback } : null;
@@ -392,9 +437,9 @@ export async function main(argv = process.argv.slice(2)) {
     }
     if (command === 'hook') {
       const { values } = parseArgs({ args, options: { agent: { type: 'string' } } });
-      if (!['claude', 'codex', 'gemini'].includes(values.agent)) throw new Error('Specify --agent claude, codex, or gemini');
-      // Gemini always receives neutral JSON, including malformed-input/config paths.
-      if (values.agent === 'gemini') console.log('{}');
+      if (!['claude', 'codex', 'gemini', 'antigravity'].includes(values.agent)) throw new Error('Specify --agent claude, codex, gemini, or antigravity');
+      // Gemini and Antigravity always receive neutral JSON, including malformed-input/config paths.
+      if (['gemini', 'antigravity'].includes(values.agent)) console.log('{}');
       let input = '';
       process.stdin.setEncoding('utf8');
       for await (const chunk of process.stdin) {
@@ -453,7 +498,7 @@ export async function main(argv = process.argv.slice(2)) {
       return 0;
     }
     if (command && !['--help', '-h'].includes(command)) throw new Error(`Unknown command: ${command}`);
-    console.log('Agent Navi\n\nagent-navi hook --agent claude|codex|gemini\nagent-navi play EVENT [--session ID] [--tool TOOL] [--command CMD]\nagent-navi preview hello|hey|listen|look|watchout|hey-listen\nagent-navi pet install [--replace]\nagent-navi pet status [--json]\nagent-navi pet uninstall\nagent-navi doctor [--pet]\nagent-navi config [--effective]\nagent-navi status [--json]\nagent-navi mute EVENT|all\nagent-navi unmute EVENT|all\nagent-navi preset default|attention\nagent-navi statusline  (reads Claude Code status line JSON on stdin)\nagent-navi list [--json]');
+    console.log('Agent Navi\n\nagent-navi hook --agent claude|codex|gemini|antigravity\nagent-navi play EVENT [--session ID] [--tool TOOL] [--command CMD]\nagent-navi preview hello|hey|listen|look|watchout|hey-listen\nagent-navi pet install [--replace]\nagent-navi pet status [--json]\nagent-navi pet uninstall\nagent-navi doctor [--pet]\nagent-navi config [--effective]\nagent-navi status [--json]\nagent-navi mute EVENT|all\nagent-navi unmute EVENT|all\nagent-navi preset default|attention\nagent-navi statusline  (reads Claude Code status line JSON on stdin)\nagent-navi list [--json]');
     return 0;
   } catch (error) {
     if (!quiet) console.error(`Agent Navi: ${error.message}`);

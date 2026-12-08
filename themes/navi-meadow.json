@@ -1,0 +1,13 @@
+{
+  "name": "Navi Meadow",
+  "base": "light",
+  "overrides": {
+    "claude": "#175e92",
+    "permission": "#a4431d",
+    "suggestion": "#175e92",
+    "success": "#2f6b34",
+    "warning": "#a4431d",
+    "error": "#b3261e",
+    "promptBorder": "#d3cbb2"
+  }
+}

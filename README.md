@@ -34,7 +34,7 @@
 </table>
 
 Navi sound notifications for coding agents and an **independent Codex pet**.
-Native sound integrations for **Claude Code**, **Codex**, and **Gemini CLI**, plus a small event
+Native sound integrations for **Claude Code**, **Codex**, **Gemini CLI**, and **Antigravity CLI**, plus a small event
 interface for other agents and scripts. One shared player supports macOS,
 Linux, and Windows. The pet uses the host's native animation and activity states.
 
@@ -83,7 +83,11 @@ claude plugin install navi@agent-navi
 ```
 
 Inside a Claude Code session, the same steps are `/plugin marketplace add` and
-`/plugin install`.
+`/plugin install`. Installing from `/plugin` asks for a sound preset; change it
+later with `/plugin configure navi@agent-navi`. The `claude plugin install`
+command does not prompt; add `--config preset=attention` to choose. This choice
+needs Claude Code 2.1.271 or newer. The plugin also adds the **Navi Forest** and
+**Navi Meadow** color themes to `/theme`.
 
 ### Codex
 
@@ -114,7 +118,20 @@ gemini extensions link ./dist/gemini
 The repository root is for shared sources and discovery; Gemini's executable
 hook file is included in the generated extension, not the source root. Install
 published release assets rather than linking the repository root or a raw Git
-branch. See [Gemini integration](docs/gemini.md).
+branch. Installation asks for an optional preset setting, and the extension adds the
+**Navi Forest** and **Navi Meadow** themes to `/theme`.
+See [Gemini integration](docs/gemini.md).
+
+### Antigravity CLI
+
+```bash
+agy plugin install https://github.com/mitchtech/agent-navi
+```
+
+Antigravity CLI (`agy`) has no permission or notification hook, so it gets
+Hello! at session start and, when enabled, the completion, error, and
+interruption cues. Approval and question alerts are not available there. See
+[Antigravity integration](docs/antigravity.md).
 
 ### Running alongside the sibling plugins
 
@@ -212,6 +229,12 @@ repository and share the artwork license; they do not change existing installs.
 | `subagent_started` | Look! | Off |
 | `context_compacting` | Listen! | Off |
 | `session_ended` | Hey! | Off |
+| `agent_completed` | Listen! when a Claude Code background session finishes | On for Claude |
+| `quota_resumed` | Hello! when Claude Code resumes a task paused by a usage limit | On for Claude |
+| `permission_denied` | Watch out! when Claude Code's auto mode denies a tool call | On for Claude |
+| `task_completed` | Look! when an agent marks a task done | Off |
+| `teammate_idle` | Listen! when an agent-team teammate goes idle | Off |
+| `interrupted` | Hey! when you interrupt a Codex turn or cancel an Antigravity run | Off |
 
 Watch out! is a cue for shell/file-change approvals, not a claim that the
 operation is destructive. Hey! Listen! is the destructive-command cue, made by
@@ -273,8 +296,9 @@ agent-navi config --effective
 
 Changes persist immediately and apply to the next hook, without restarting.
 Global mute/unmute preserves individual event preferences. The attention preset
-enables approval, question, ready, and usage-limit notifications while disabling
-session, prompt, completion, error, and the other optional cues. The default preset restores event enablement
+enables approval, question, ready, background-completion, usage-limit, and
+usage-resumed notifications while disabling session, prompt, completion, error,
+and the other optional cues. The default preset restores event enablement
 without changing your custom clips, audio directory, or global mute preference.
 
 The bundled `navi-control` skill also handles requests such as "mute Navi" or
@@ -328,6 +352,12 @@ the complete default configuration without writing anything.
 | `AGENT_NAVI_CONFIG` | Explicit configuration file path |
 | `AGENT_NAVI_AUDIO_DIR` | Overrides the audio directory |
 | `AGENT_NAVI_STATE_DIR` | Overrides the local playback state directory |
+| `AGENT_NAVI_DEFAULT_PRESET` | Install-time preset, below saved preferences (Gemini CLI setting) |
+
+The install-time preset (Claude Code `userConfig`, exported as
+`CLAUDE_PLUGIN_OPTION_PRESET`, or the Gemini CLI extension setting) replaces the
+built-in defaults. A preset saved with `agent-navi preset` takes precedence over
+it, and `agent-navi status` shows both.
 
 Configure environment variables before starting the agent. Agent Navi suppresses
 repeated events within `cooldownMs` for the same agent/session/event. A global
